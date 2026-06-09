@@ -39,3 +39,50 @@ ANALYSES_SCHEMA = Schema(
     NestedField(5, "analysis_json", StringType(), required=False),
     NestedField(6, "analyzed_at", TimestamptzType(), required=False),
 )
+
+
+def create_catalog():
+    """Create Iceberg REST catalog connection."""
+    return load_catalog(
+        "rest",
+        **{
+            "type": "rest",
+            "uri": "http://localhost:8181",
+            "s3.endpoint": "http://localhost:9000",
+            "s3.access-key-id": "admin",
+            "s3.secret-access-key": "password",
+        },
+    )
+
+
+def ensure_table(catalog, namespace, table_name, schema):
+    """Ensure Iceberg table exists, create if not."""
+    try:
+        catalog.create_namespace(namespace)
+    except Exception:
+        pass  # Namespace already exists
+
+    full_name = f"{namespace}.{table_name}"
+    try:
+        return catalog.load_table(full_name)
+    except Exception:
+        return catalog.create_table(full_name, schema=schema)
+
+
+def initialize_tables():
+    """Initialize all required Iceberg tables."""
+    catalog = create_catalog()
+
+    # Ensure sentences table exists (should already from consumer)
+    sentences_table = ensure_table(
+        catalog, "processed", "tagesschau_sentences",
+        # Reuse existing schema from consumer - simplified for now
+        None  # Will be loaded from existing table
+    )
+
+    # Create analyses table if not exists
+    analyses_table = ensure_table(
+        catalog, "processed", "tagesschau_sentence_analyses", ANALYSES_SCHEMA
+    )
+
+    return sentences_table, analyses_table
