@@ -248,7 +248,8 @@ def main():
             # For production, you'd want a more efficient watermark or join approach
 
             sentences_df = sentences_table.scan().to_arrow()
-            analyses_df = analyses_table.scan().to_arrow() if analyses_table.scan().count_rows() > 0 else None
+            analyses_arrow = analyses_table.scan().to_arrow()
+            analyses_df = analyses_arrow if len(analyses_arrow) > 0 else None
 
             if analyses_df is not None:
                 # Find sentences not yet analyzed (simplified - in practice use proper anti-join)

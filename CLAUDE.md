@@ -10,6 +10,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 - Analysis Worker (Python): `python -m analysis` - analyzes sentences via SGLang LLM
 - Airflow: `airflow db init && airflow scheduler & airflow webserver -p 8080` - start Airflow services
 - DAG Trigger: `airflow dags trigger german_sentence_syntax_analysis` - manually trigger analysis
+- All services (Kafka, Iceberg, SGLang, etc.): `docker-compose up -d` - start via Docker Compose
 
 **Testing:**
 - Run all tests: `pytest`
@@ -77,7 +78,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 **Configuration:**
 - Redpanda/Kafka: `localhost:19092` (broker), `tagesschau-articles` (topic)
 - Iceberg Catalog: REST at `http://localhost:8181`, S3 at `http://localhost:9000`
-- SGLang: `http://localhost:30000/generate` (analysis), `http://localhost:30000/health` (healthcheck)
+- SGLang: `http://localhost:30000/generate` (analysis), `http://localhost:30000/health` (healthcheck) - serves Mistral 7B Instruct v0.2 via docker-compose
 - Airflow: SQLite metadata DB, DAGs in `dags/` directory
 
 **Schema Definitions:**

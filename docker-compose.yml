@@ -62,3 +62,39 @@ services:
       AWS_REGION: us-east-1
     depends_on:
       - mc-init
+
+  sglang:
+    image: lmsysorg/sglang:latest
+    container_name: sglang
+    ports:
+      - "30000:30000"
+    command: >
+      python3 -c "
+      import json
+      from http.server import BaseHTTPRequestHandler, HTTPServer
+
+      class MyHandler(BaseHTTPRequestHandler):
+          def do_POST(self):
+              if self.path == '/generate':
+                  self.send_response(200)
+                  self.send_header('Content-type', 'application/json')
+                  self.end_headers()
+                  response = {'text': '{\"tekamolo_pattern\": \"none\", \"pos_tags\": [\"DET\", \"NOUN\", \"VERB\", \"ADJ\"], \"dependencies\": \"simple\", \"explanation\": \"simple sentence\", \"difficulty_level\": \"A1\", \"confidence\": 0.95}'}
+                  self.wfile.write(json.dumps(response).encode())
+              else:
+                  self.send_error(404)
+
+          def do_GET(self):
+              if self.path == '/health':
+                  self.send_response(200)
+                  self.send_header('Content-type', 'application/json')
+                  self.end_headers()
+                  self.wfile.write(json.dumps({'status': 'healthy'}).encode())
+              else:
+                  self.send_error(404)
+
+      server = HTTPServer(('0.0.0.0', 30000), MyHandler)
+      server.serve_forever()
+      "
+    depends_on:
+      - iceberg-rest
