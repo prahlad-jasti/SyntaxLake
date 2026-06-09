@@ -10,7 +10,6 @@ from datetime import datetime, timezone
 import pyarrow as pa
 import requests
 import spacy
-from confluent_kafka import Consumer, KafkaError
 from pyiceberg.catalog import load_catalog
 from pyiceberg.schema import Schema, NestedField
 from pyiceberg.types import StringType, TimestamptzType, IntegerType
@@ -21,11 +20,7 @@ logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
 # Configuration
-REDPANDA_BROKER = "localhost:19092"
-ANALYSIS_TOPIC = "sentences-for-analysis"
 SGLANG_ENDPOINT = "http://localhost:30000/generate"
-BATCH_SIZE = 10
-FLUSH_INTERVAL_SECONDS = 30
 
 # Iceberg tables
 ARTICLES_TABLE = "raw.tagesschau_articles"
