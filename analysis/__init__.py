@@ -14,6 +14,8 @@ from confluent_kafka import Consumer, KafkaError
 from pyiceberg.catalog import load_catalog
 from pyiceberg.schema import Schema, NestedField
 from pyiceberg.types import StringType, TimestamptzType, IntegerType
+from pyiceberg.exceptions import NamespaceAlreadyExistsError, NoSuchTableError
+from consumer.main import SENTENCES_SCHEMA
 
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
@@ -59,13 +61,13 @@ def ensure_table(catalog, namespace, table_name, schema):
     """Ensure Iceberg table exists, create if not."""
     try:
         catalog.create_namespace(namespace)
-    except Exception:
+    except NamespaceAlreadyExistsError:
         pass  # Namespace already exists
 
     full_name = f"{namespace}.{table_name}"
     try:
         return catalog.load_table(full_name)
-    except Exception:
+    except NoSuchTableError:
         return catalog.create_table(full_name, schema=schema)
 
 
@@ -75,9 +77,7 @@ def initialize_tables():
 
     # Ensure sentences table exists (should already from consumer)
     sentences_table = ensure_table(
-        catalog, "processed", "tagesschau_sentences",
-        # Reuse existing schema from consumer - simplified for now
-        None  # Will be loaded from existing table
+        catalog, "processed", "tagesschau_sentences", SENTENCES_SCHEMA
     )
 
     # Create analyses table if not exists
