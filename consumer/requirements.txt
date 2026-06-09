@@ -1,0 +1,4 @@
+pyiceberg[s3]
+confluent-kafka
+pyarrow
+spacy
